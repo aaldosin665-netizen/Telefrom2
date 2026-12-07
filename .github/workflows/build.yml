@@ -7,55 +7,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
-
-      - name: Install dependencies
-        run: |
-          sudo apt update
-          sudo apt install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev
-          pip3 install --user buildozer cython
-
       - name: Build with Buildozer
-        run: |
-          export PATH=$PATH:~/.local/bin
-          buildozer init
-          
-          # Создаем конфиг
-          cat > buildozer.spec <<EOF
-          [app]
-          title = Telefrom
-          package.name = telefrom
-          package.domain = org.telefrom
-          source.dir = .
-          source.include_exts = py,png,jpg,kv,atlas
-          version = 0.1
-          requirements = python3,kivy
-          orientation = portrait
-          android.api = 34
-          android.minapi = 21
-          android.ndk = 25b
-          android.build_tools_version = 35.0.0
-          android.skip_update = False
-          android.accept_sdk_license = True
-          android.archs = arm64-v8a, armeabi-v7a
-          EOF
-          
-          # 1. Принудительно устанавливаем стабильную версию build-tools
-          SDK_PATH=$HOME/.buildozer/android/platform/android-sdk
-          yes | $SDK_PATH/tools/bin/sdkmanager --sdk_root=$SDK_PATH "build-tools;35.0.0"
-          
-          # 2. Создаем папку и копируем туда установленные инструменты, чтобы Buildozer их нашел
-          mkdir -p $SDK_PATH/build-tools
-          cp -r $SDK_PATH/build-tools/35.0.0 $SDK_PATH/build-tools/35.0.0 || true
-          
-          # 3. Запускаем сборку
-          buildozer -v android debug
+        uses: ArtemSBulgakov/buildozer-action@v1
+        id: buildozer
+        with:
+          command: buildozer -v android debug
+          buildozer_version: stable
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: my-app-apk
-          path: bin/*.apk
+          path: ${{ steps.buildozer.outputs.filename }}
