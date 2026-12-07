@@ -21,8 +21,9 @@ jobs:
       - name: Build with Buildozer
         run: |
           export PATH=$PATH:~/.local/bin
+          buildozer init
           
-          # 1. Создаем конфиг с нужными настройками
+          # Создаем конфиг
           cat > buildozer.spec <<EOF
           [app]
           title = Telefrom
@@ -42,7 +43,15 @@ jobs:
           android.archs = arm64-v8a, armeabi-v7a
           EOF
           
-          # 2. Запускаем сборку (Buildozer сам установит build-tools и aidl)
+          # 1. Принудительно устанавливаем стабильную версию build-tools
+          SDK_PATH=$HOME/.buildozer/android/platform/android-sdk
+          yes | $SDK_PATH/tools/bin/sdkmanager --sdk_root=$SDK_PATH "build-tools;35.0.0"
+          
+          # 2. Создаем папку и копируем туда установленные инструменты, чтобы Buildozer их нашел
+          mkdir -p $SDK_PATH/build-tools
+          cp -r $SDK_PATH/build-tools/35.0.0 $SDK_PATH/build-tools/35.0.0 || true
+          
+          # 3. Запускаем сборку
           buildozer -v android debug
 
       - name: Upload APK
