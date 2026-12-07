@@ -17,12 +17,14 @@ jobs:
           sudo apt update
           sudo apt install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev
           pip3 install --user buildozer cython
-
+          # Вручную устанавливаем стабильную версию build-tools
+          yes | ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager "build-tools;35.0.0"
+          sed -i 's/android.skip_update = False/android.skip_update = True/' buildozer.spec5
+          
       - name: Build with Buildozer
         run: |
           export PATH=$PATH:~/.local/bin
           buildozer init
-          sed -i 's/# android.build_tools_version = .*/android.build_tools_version = 35.0.0/' buildozer.spec
           sed -i 's/android.skip_update = False/android.skip_update = True/' buildozer.spec
           buildozer -v android debug
 
