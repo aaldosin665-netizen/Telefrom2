@@ -22,6 +22,7 @@ jobs:
         run: |
           export PATH=$PATH:~/.local/bin
           buildozer init
+          sed -i 's/android.skip_update = False/android.skip_update = True/' buildozer.spec
           buildozer -v android debug
 
       - name: Upload APK
